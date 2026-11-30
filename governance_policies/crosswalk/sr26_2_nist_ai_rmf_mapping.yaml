@@ -8,6 +8,9 @@ regulatory_baselines:
   - id: "NIST-AI-RMF-1.0"
     title: "NIST Artificial Intelligence Risk Management Framework & GenAI Profile"
 
+# Illustrative defaults for this reference architecture, not regulatory limits
+# Each institution sets its own thresholds.
+
 materiality_tiers:
   tier_1_high:
     description: "Autonomous customer-facing decisions, credit/underwriting, AML/BSA, or write-capable MCP tools."
@@ -30,28 +33,28 @@ materiality_tiers:
 
 controls:
   - control_id: "MRM-INV-001"
-    sr11_7_ref: "Section III (Model Inventory & Documentation)"
+    sr26_2_ref: "Section III (Model Inventory & Documentation)"
     nist_rmf_ref: "GOVERN 1.2 / MAP 1.1"
     control_objective: "Every foundation model, prompt version, vector index, and MCP tool must be cataloged with owner and materiality tier."
     technical_enforcement: "Unity Catalog Governed Tags (mrm_tier, nist_risk_profile, owner_principal)"
     dv2_audit_tables: ["HUB_AGENT_SYSTEM", "SAT_AGENT_RISK_PROFILE"]
 
   - control_id: "MRM-VAL-002"
-    sr11_7_ref: "Section V (Validation & Effective Challenge)"
+    sr26_2_ref: "Section V (Validation & Effective Challenge)"
     nist_rmf_ref: "MEASURE 2.1 / MEASURE 2.6"
     control_objective: "Tier 1 and Tier 2 agents cannot receive @Champion alias without independent validator cryptographic sign-off."
     technical_enforcement: "UC Metastore ABAC DENY Policy + MLflow 3.0 Evaluation Gate"
     dv2_audit_tables: ["HUB_VALIDATION_RUN", "LNK_VALIDATION_APPROVAL", "SAT_EFFECTIVE_CHALLENGE"]
 
   - control_id: "MRM-RUN-003"
-    sr11_7_ref: "Section IV (Use & Runtime Guardrails)"
+    sr26_2_ref: "Section IV (Use & Runtime Guardrails)"
     nist_rmf_ref: "MANAGE 2.2 / MANAGE 4.1"
     control_objective: "All model calls and MCP tool executions must pass through Unity Gateway PII/injection filters and emit OTel traces."
     technical_enforcement: "Unity Gateway Service Policies + MCP Tool Allowlists"
     dv2_audit_tables: ["HUB_EXECUTION_TRACE", "LNK_AGENT_EXECUTION", "SAT_TRACE_TELEMETRY"]
 
   - control_id: "MRM-MON-004"
-    sr11_7_ref: "Section VI (Ongoing Monitoring & Outcomes Analysis)"
+    sr26_2_ref: "Section VI (Ongoing Monitoring & Outcomes Analysis)"
     nist_rmf_ref: "MEASURE 2.4 / MANAGE 4.2"
     control_objective: "Automated circuit breaker revokes UC execution grants when production drift or guardrail breaches exceed tier threshold."
     technical_enforcement: "Lakehouse Monitoring + circuit_breaker.py"

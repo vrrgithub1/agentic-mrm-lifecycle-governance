@@ -10,7 +10,7 @@ from validation.materiality_scorer import (
 
 
 def test_crosswalk_yaml_structure():
-    crosswalk_path = Path("governance_policies/crosswalk/sr11_7_nist_ai_rmf_mapping.yaml")
+    crosswalk_path = Path("governance_policies/crosswalk/sr26_2_nist_ai_rmf_mapping.yaml")
     data = yaml.safe_load(crosswalk_path.read_text(encoding="utf-8"))
 
     assert "materiality_tiers" in data
