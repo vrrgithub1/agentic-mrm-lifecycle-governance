@@ -1,10 +1,10 @@
-# Governing Agentic AI in Banking: Mapping SR 11-7 & NIST AI RMF onto Databricks Unity Catalog
+# Governing Agentic AI in Banking: Mapping SR 26-2 & NIST AI RMF onto Databricks Unity Catalog
 
 ## Part 1 of 4: Translating regulatory prose into policy-as-code, deterministic risk tiering, and governed Unity Catalog securables
 
-You cannot govern, validate or monitor a model you don't know exists. That principle sat at the heart of the Federal Reserve's **SR 11–7** for fifteen years, and it carries forward into **SR 26–2**, the revised interagency guidance issued in April 2026, which supersedes **SR 11–7**. **SR 26–2** keeps a comprehensive, enterprise-wide model inventory as a core expectation. It also shifts toward a risk-based, materiality-driven approach, and it leaves banks more room to tailor their controls.
+You cannot govern, validate or monitor a model you don't know exists. That principle sat at the heart of the Federal Reserve's **SR 11–7** for fifteen years, and it carries forward into **SR 26–2**, the revised interagency guidance issued in April 2026, which supersedes **SR 11–7**. **SR 26–2** retains the model inventory expectation. It also shifts toward a risk-based, materiality-driven approach, and it leaves banks more room to tailor their controls.
 
-Here is the gap I want to address. Commentators generally read **SR 26–2** as leaving generative and agentic AI outside its formal scope. Banks are still deploying agents, and the risks don't stop at a scope line. A credit model's inputs can come from an agent, and an agent can call a tool that reads customer records or changes system state. Without guidance written for agents, many institutions will have to extend their own frameworks voluntarily, and defend that choice to examiners.
+Here is the gap I want to address. **SR 26–2** states in a footnote that generative and agentic AI models are novel and rapidly evolving, and are not within the scope of the guidance. It tells banks to use their own risk management and governance practices for what it doesn't cover. This project is one practical way to do that. Banks are still deploying agents, and the risks don't stop at a scope line. A credit model's inputs can come from an agent, and an agent can call a tool that reads customer records or changes system state. Without guidance written for agents, many institutions will have to extend their own frameworks voluntarily, and defend that choice to examiners.
 
 Conventional models were easy to inventory. An **XGBoost credit-scoring model** had one artifact, a fixed training set, deterministic outputs and an annual validation. An enterprise agent is none of those things. It is assembled at runtime from a foundation model endpoint, versioned system prompts, a retrieval index and external **Model Context Protocol (MCP)** tools. Consider a developer who embeds a system prompt in a notebook and connects an uncatalogued MCP tool to a production database. In that case, model risk governance fails before any evaluation code has been written.
 
@@ -22,7 +22,7 @@ To explore a practical answer, I am building [agentic-mrm-lifecycle-governance](
 
 Most AI governance initiatives stall because regulatory requirements live in 60-page PDF policy documents while engineering workflows live in Git and CI/CD pipelines. If an MRM validator and a platform engineer cannot point to the exact same configuration file, compliance becomes manual theater.
 
-We bridge **SR 11–7 / SR 26–2 and NIST AI RMF (GOVERN 1, MAP 1, MEASURE 2, MANAGE 2)**
+We bridge **SR 26–2 and NIST AI RMF (`GOVERN 1`, `MAP 1`, `MEASURE 2`, `MANAGE 2`)**
 inside a version-controlled YAML crosswalk ( `governance_policies/crosswalk/sr26_2_nist_ai_rmf_mapping.yaml`). Every control maps an exact regulatory citation to a technical enforcement mechanism and a downstream Data Vault 2.0 audit table:
 
 ```yaml
