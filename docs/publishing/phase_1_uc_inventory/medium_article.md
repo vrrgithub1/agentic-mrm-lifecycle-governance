@@ -103,4 +103,3 @@ Every SQL DDL script, YAML control crosswalk, and Python risk scorer in the repo
 A unified inventory tells examiners what agents exist today. In Phase 2, we build the **Data Vault 2.0 Audit Backbone** on **Delta Lake—modeling `SHA-256 Hubs`, `Links`, and `Satellites`** to ingest OpenTelemetry execution spans and Unity Gateway logs so an examiner can deterministically reconstruct the exact prompt, model weights, MCP tool calls, and validator sign-off behind any historical agent decision.
 
 Explore the full Phase 1 codebase (`v0.1.0-phase1`) on GitHub: [agentic-mrm-lifecycle-governance](https://github.com/vrrgithub1/agentic-mrm-lifecycle-governance/)
-

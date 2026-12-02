@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-from validation.materiality_scorer import (
+from src.validation.materiality_scorer import (
     AgentRiskQuestionnaire,
     MRMTier,
     score_agent_materiality,

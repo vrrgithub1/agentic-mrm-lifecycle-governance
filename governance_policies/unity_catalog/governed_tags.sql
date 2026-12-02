@@ -4,7 +4,7 @@
 -- ============================================================================
 
 CREATE SCHEMA IF NOT EXISTS IDENTIFIER(:mrm_catalog || '.mrm_inventory_' || :env_tier) -- noqa: LT01
-COMMENT 'SR 11-7 and NIST AI RMF Agentic Asset Inventory and Control Metadata';
+COMMENT 'SR 26-2 and NIST AI RMF Agentic Asset Inventory and Control Metadata';
 
 -- Master registry table capturing every agent, model, prompt, and MCP tool
 CREATE TABLE IF NOT EXISTS IDENTIFIER( -- noqa: LT01
@@ -28,13 +28,17 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER( -- noqa: LT01
 USING DELTA
 TBLPROPERTIES (
     'delta.enableChangeDataFeed' = 'true',
-    'delta.appendOnly' = 'false',
-    'governance.framework' = 'SR11-7_NIST-AI-RMF'
+    'delta.feature.allowColumnDefaults' = 'supported',
+    'delta.appendOnly' = 'true',
+    'governance.framework' = 'SR26-2_NIST-AI-RMF'
 );
 
--- Seed baseline governed tag definitions (Unity Catalog DDL)
-CREATE TAG IF NOT EXISTS mrm_tier ALLOWED_VALUES ('tier_1_high', 'tier_2_medium', 'tier_3_low'); -- noqa: PRS
-CREATE TAG IF NOT EXISTS validation_status ALLOWED_VALUES ( -- noqa: PRS
-    'DRAFT', 'IN_CHALLENGE', 'APPROVED', 'REVOKED' -- noqa: PRS
-); -- noqa: PRS
-CREATE TAG IF NOT EXISTS nist_rmf_function ALLOWED_VALUES ('GOVERN', 'MAP', 'MEASURE', 'MANAGE'); -- noqa: PRS
+ALTER TABLE IDENTIFIER( -- noqa: LT01
+    :mrm_catalog || '.mrm_inventory_' || :env_tier || '.agentic_asset_registry')  -- noqa: LT01
+    ADD CONSTRAINT chk_mrm_tier CHECK (
+        mrm_tier IN ('tier_1_high', 'tier_2_medium', 'tier_3_low')
+    );
+
+ALTER TABLE IDENTIFIER( -- noqa: LT01
+    :mrm_catalog || '.mrm_inventory_' || :env_tier || '.agentic_asset_registry') -- noqa: LT01
+    SET TAGS ('mrm_tier' = 'tier_1_high');

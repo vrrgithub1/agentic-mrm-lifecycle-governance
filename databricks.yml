@@ -1,29 +1,23 @@
 bundle:
   name: agentic-mrm-lifecycle-governance
 
+sync:
+  include:
+    - ./governance_policies
+    - ./src
+
 variables:
-  mrm_catalog:
-    description: Target Unity Catalog name (defaults to 'workspace' on Databricks Free Edition)
-    default: workspace
   environment_tier:
-    description: Deployment stage identifier
+    description: Deployment environment tier (dev, staging, prod)
     default: dev
+  mrm_catalog:
+    description: Target Unity Catalog name for MRM inventory and audit tables
+    default: workspace
+  warehouse_id:
+    description: Serverless SQL Warehouse ID for executing governance DDL tasks
+    default: "04d8779f349e059d"
 
 resources:
-  schemas:
-    mrm_inventory:
-      name: mrm_inventory_${var.environment_tier}
-      catalog_name: ${var.mrm_catalog}
-      comment: "SR 11-7 / NIST AI RMF Agentic Asset Inventory & Governance Controls"
-    mrm_raw_vault:
-      name: mrm_raw_vault_${var.environment_tier}
-      catalog_name: ${var.mrm_catalog}
-      comment: "Immutable Data Vault 2.0 Raw Audit Layer (Hubs, Links, Satellites)"
-    mrm_business_vault:
-      name: mrm_business_vault_${var.environment_tier}
-      catalog_name: ${var.mrm_catalog}
-      comment: "Bitemporal PIT Tables & Regulatory Examiner Audit Marts"
-
   jobs:
     phase1_bootstrap_governance:
       name: "[${var.environment_tier}] MRM Phase 1 - Bootstrap Inventory & Taxonomy"
@@ -33,22 +27,40 @@ resources:
             file:
               path: ./governance_policies/unity_catalog/governed_tags.sql
             warehouse_id: ${var.warehouse_id}
-          parameters:
-            mrm_catalog: ${var.mrm_catalog}
-            env_tier: ${var.environment_tier}
+            parameters:
+              mrm_catalog: ${var.mrm_catalog}
+              env_tier: ${var.environment_tier}
+
+    phase2_bootstrap_governance:
+      name: "[${var.environment_tier}] MRM Phase 2 - Data Vault 2.0 Audit Backbone"
+      tasks:
+        - task_key: create_dv2_audit_tables
+          sql_task:
+            file:
+              path: ./src/data_vault/ddl/01_create_dv2_audit_tables.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              mrm_catalog: ${var.mrm_catalog}
+              env_tier: ${var.environment_tier}
+
+        - task_key: create_pit_audit_views
+          depends_on:
+            - task_key: create_dv2_audit_tables
+          sql_task:
+            file:
+              path: ./src/data_vault/ddl/02_create_pit_audit_views.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              mrm_catalog: ${var.mrm_catalog}
+              env_tier: ${var.environment_tier}
 
 targets:
   dev:
     mode: development
     default: true
+    workspace:
+      host: https://dbc-dac177b1-4679.cloud.databricks.com
     variables:
-      mrm_catalog: workspace
       environment_tier: dev
-      warehouse_id: "REPLACE_WITH_YOUR_FREE_EDITION_SQL_WAREHOUSE_ID"
-
-  prod:
-    mode: production
-    variables:
       mrm_catalog: workspace
-      environment_tier: prod
-      warehouse_id: "REPLACE_WITH_YOUR_FREE_EDITION_SQL_WAREHOUSE_ID"
+      warehouse_id: "04d8779f349e059d"
