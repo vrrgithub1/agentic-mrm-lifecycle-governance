@@ -15,7 +15,6 @@ variables:
     default: workspace
   warehouse_id:
     description: Serverless SQL Warehouse ID for executing governance DDL tasks
-    default: "04d8779f349e059d"
 
 resources:
   jobs:
@@ -59,8 +58,6 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://dbc-dac177b1-4679.cloud.databricks.com
     variables:
       environment_tier: dev
       mrm_catalog: workspace
-      warehouse_id: "04d8779f349e059d"
