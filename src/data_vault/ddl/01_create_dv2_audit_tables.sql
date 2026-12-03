@@ -25,6 +25,9 @@ TBLPROPERTIES (
     'delta.feature.allowColumnDefaults' = 'supported'
 );
 
+ALTER TABLE workspace.mrm_audit_dv2.hub_agent_system
+    ADD CONSTRAINT pk_hub_agent_system PRIMARY KEY (hk_agent_system_h) NOT ENFORCED;
+
 CREATE TABLE IF NOT EXISTS mrm_audit_dv2.hub_prompt_version (
     hk_prompt_version_h STRING NOT NULL COMMENT 'SHA-256(UPPER(TRIM(prompt_uc_uri_version)))',
     prompt_uc_uri_version STRING NOT NULL COMMENT 'Unity Catalog prompt URI + immutable version',
@@ -37,6 +40,9 @@ TBLPROPERTIES (
     'delta.appendOnly' = 'true',
     'delta.feature.allowColumnDefaults' = 'supported'
 );
+
+ALTER TABLE workspace.mrm_audit_dv2.hub_prompt_version
+    ADD CONSTRAINT pk_hub_prompt_version PRIMARY KEY (hk_prompt_version_h) NOT ENFORCED;
 
 CREATE TABLE IF NOT EXISTS mrm_audit_dv2.hub_mcp_tool (
     hk_mcp_tool_h STRING NOT NULL COMMENT 'SHA-256(UPPER(TRIM(mcp_tool_fqn)))',
@@ -51,6 +57,9 @@ TBLPROPERTIES (
     'delta.feature.allowColumnDefaults' = 'supported'
 );
 
+ALTER TABLE workspace.mrm_audit_dv2.hub_mcp_tool
+    ADD CONSTRAINT pk_hub_mcp_tool PRIMARY KEY (hk_mcp_tool_h) NOT ENFORCED;
+
 CREATE TABLE IF NOT EXISTS mrm_audit_dv2.hub_agent_trace (
     hk_agent_trace_h STRING NOT NULL COMMENT 'SHA-256(UPPER(TRIM(otel_trace_id)))',
     otel_trace_id STRING NOT NULL COMMENT 'OpenTelemetry 128-bit trace identifier',
@@ -63,6 +72,8 @@ TBLPROPERTIES (
     'delta.appendOnly' = 'true',
     'delta.feature.allowColumnDefaults' = 'supported'
 );
+ALTER TABLE workspace.mrm_audit_dv2.hub_agent_trace
+    ADD CONSTRAINT pk_hub_agent_trace PRIMARY KEY (hk_agent_trace_h) NOT ENFORCED;
 
 -- -----------------------------------------------------------------------------
 -- 2. LINKS (Many-to-Many Execution & Tool Invocation Relationships)
@@ -84,6 +95,25 @@ TBLPROPERTIES (
     'delta.feature.allowColumnDefaults' = 'supported'
 );
 
+ALTER TABLE workspace.mrm_audit_dv2.lnk_agent_execution
+    ADD CONSTRAINT pk_lnk_agent_execution PRIMARY KEY (hk_agent_execution_l) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.lnk_agent_execution
+    ADD CONSTRAINT fk_lnk_agent_execution_agent_trace
+        FOREIGN KEY (hk_agent_trace_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_agent_trace (hk_agent_trace_h) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.lnk_agent_execution
+    ADD CONSTRAINT fk_lnk_agent_execution_agent_system
+        FOREIGN KEY (hk_agent_system_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_agent_system (hk_agent_system_h) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.lnk_agent_execution
+    ADD CONSTRAINT fk_lnk_agent_execution_prompt_version
+        FOREIGN KEY (hk_prompt_version_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_prompt_version (hk_prompt_version_h) NOT ENFORCED;
+
+
 CREATE TABLE IF NOT EXISTS mrm_audit_dv2.lnk_trace_mcp_invocation (
     hk_trace_mcp_invocation_l STRING NOT NULL
     COMMENT 'SHA-256(otel_trace_id^^mcp_tool_fqn^^otel_span_id)',
@@ -99,6 +129,20 @@ TBLPROPERTIES (
     'delta.appendOnly' = 'true',
     'delta.feature.allowColumnDefaults' = 'supported'
 );
+
+ALTER TABLE workspace.mrm_audit_dv2.lnk_trace_mcp_invocation
+    ADD CONSTRAINT pk_lnk_trace_mcp_invocation PRIMARY KEY (hk_trace_mcp_invocation_l) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.lnk_trace_mcp_invocation
+    ADD CONSTRAINT fk_lnk_trace_mcp_invocation_agent_trace
+        FOREIGN KEY (hk_agent_trace_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_agent_trace (hk_agent_trace_h) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.lnk_trace_mcp_invocation
+    ADD CONSTRAINT fk_lnk_trace_mcp_invocation_mcp_tool
+        FOREIGN KEY (hk_mcp_tool_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_mcp_tool (hk_mcp_tool_h) NOT ENFORCED;
+
 
 -- -----------------------------------------------------------------------------
 -- 3. SATELLITES (Descriptive Context & Hash-Diff Change History)
@@ -121,6 +165,15 @@ TBLPROPERTIES (
     'delta.appendOnly' = 'true',
     'delta.feature.allowColumnDefaults' = 'supported'
 );
+
+ALTER TABLE workspace.mrm_audit_dv2.sat_agent_risk_profile
+    ADD CONSTRAINT pk_sat_agent_risk_profile PRIMARY KEY (hk_agent_system_h, load_ts) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.sat_agent_risk_profile
+    ADD CONSTRAINT fk_sat_agent_risk_profile_agent_system
+        FOREIGN KEY (hk_agent_system_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_agent_system (hk_agent_system_h) NOT ENFORCED;
+
 
 CREATE TABLE IF NOT EXISTS mrm_audit_dv2.sat_trace_telemetry (
     hk_agent_trace_h STRING NOT NULL COMMENT 'FK to hub_agent_trace',
@@ -146,6 +199,14 @@ TBLPROPERTIES (
     'delta.feature.allowColumnDefaults' = 'supported'
 );
 
+ALTER TABLE workspace.mrm_audit_dv2.sat_trace_telemetry
+    ADD CONSTRAINT pk_sat_trace_telemetry PRIMARY KEY (hk_agent_trace_h, load_ts) NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.sat_trace_telemetry
+    ADD CONSTRAINT fk_sat_trace_telemetry_agent_trace
+        FOREIGN KEY (hk_agent_trace_h)
+        REFERENCES workspace.mrm_audit_dv2.hub_agent_trace (hk_agent_trace_h) NOT ENFORCED;
+
 CREATE TABLE IF NOT EXISTS mrm_audit_dv2.sat_mcp_execution_detail (
     hk_trace_mcp_invocation_l STRING NOT NULL COMMENT 'FK to lnk_trace_mcp_invocation',
     load_ts TIMESTAMP NOT NULL COMMENT 'UTC ingestion timestamp',
@@ -163,3 +224,13 @@ TBLPROPERTIES (
     'delta.appendOnly' = 'true',
     'delta.feature.allowColumnDefaults' = 'supported'
 );
+
+ALTER TABLE workspace.mrm_audit_dv2.sat_mcp_execution_detail
+    ADD CONSTRAINT pk_sat_mcp_execution_detail PRIMARY KEY (hk_trace_mcp_invocation_l, load_ts)
+    NOT ENFORCED;
+
+ALTER TABLE workspace.mrm_audit_dv2.sat_mcp_execution_detail
+    ADD CONSTRAINT fk_sat_mcp_execution_detail_trace_mcp_invocation
+        FOREIGN KEY (hk_trace_mcp_invocation_l)
+        REFERENCES workspace.mrm_audit_dv2.lnk_trace_mcp_invocation (hk_trace_mcp_invocation_l)
+        NOT ENFORCED;
