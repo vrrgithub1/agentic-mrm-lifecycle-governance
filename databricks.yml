@@ -53,6 +53,15 @@ resources:
               mrm_catalog: ${var.mrm_catalog}
               env_tier: ${var.environment_tier}
 
+    phase3_bootstrap_guardrails:
+          name: "phase3_bootstrap_guardrails"
+          tasks:
+            - task_key: apply_phase3_uc_grants
+              sql_task:
+                warehouse_id: ${var.warehouse_id}
+                file:
+                  path: ./src/governance_policies/unity_catalog/phase3_abac_and_grants.sql
+              
 targets:
   dev:
     mode: development
