@@ -199,7 +199,7 @@ EXECUTE IMMEDIATE
 
 ## 5. Proving It Works with Automated Tests
 
-Every Phase 3 control is backed by `pytest` unit tests (`tests/test_phase3_guardrails.py`), `ruff` linting, `sqlfluff` checks using Databricks dialect + `flyway_var` placeholders, and `databricks bundle validate`. Rather than hoping governance holds in production, we test self-validation rejections, missing tokens, and tampered-argument blocks on every commit.
+Every Phase 3 control is backed by `pytest` unit tests (`tests/test_phase3_guardrails.py`), `ruff` linting, `sqlfluff` checks using Databricks dialect + `colon` placeholders, and `databricks bundle validate`. Rather than hoping governance holds in production, we test self-validation rejections, missing tokens, and tampered-argument blocks on every commit.
 
 ### What’s Next: Part 4
 

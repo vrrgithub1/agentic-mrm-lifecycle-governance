@@ -24,7 +24,10 @@ max_line_length = 100
 templater = "placeholder"
 
 [tool.sqlfluff.templater.placeholder]
-param_style = "flyway_var"
+param_style = "colon"
 env = "dev"
 catalog = "workspace"
+audit_writer_principal = "35aa0138-af05-40ce-a71a-8e8db9700c74"
+examiners_group = "mrm_examiners"
+runtime_agents_group = "mrm_runtime_agents"
 
