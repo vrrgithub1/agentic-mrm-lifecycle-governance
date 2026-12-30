@@ -8,7 +8,7 @@
 
 An immutable audit trail tells you what went wrong after the fact. It does not stop an unvalidated agent from reaching production, and it does not stop a mutating tool call from altering a system of record without human approval.
 
-In **Part 1**, I introduced the operational Registry Control Plane on Databricks Unity Catalog. In **Part 2**, I built the append-only Data Vault 2.0 Immutable Audit Backbone (`mrm_audit_dv2`). Now, in **Part 3**, we shift from *observing* to *enforcing*—putting three deterministic, fail-closed control gates between an agent's code and production execution.
+In **Part 1**, I introduced the operational Registry Control Plane on ***Databricks Unity Catalog***. In **Part 2**, I built the append-only Data Vault 2.0 Immutable Audit Backbone (`mrm_audit_dv2`). Now, in **Part 3**, we shift from *observing* to *enforcing*—putting three deterministic, fail-closed control gates between an agent's code and production execution.
 
 ## 1. The Shift from Passive Governance to Active Enforcement
 
@@ -145,7 +145,7 @@ Binding the token to `tool_args_sha256` closes a subtle attack vector: if a huma
 
 ## 4. Gate 3: Unity Catalog Least-Privilege Grants (`phase3_abac_and_grants.sql`)
 
-Application-level guardrails must be backed by platform-level access controls. In Unity Catalog, we enforce two rules via Databricks Asset Bundles (`phase3_bootstrap_guardrails`):
+Application-level guardrails must be backed by platform-level access controls. In Unity Catalog, we enforce two rules via ***Databricks Asset Bundles*** (`phase3_bootstrap_guardrails`):
 
 - Runtime isolation: Production agents only read from `v_approved_runtime_assets`, which filters `agentic_asset_registry` to `validation_status = 'APPROVED'`.
 
@@ -199,7 +199,7 @@ EXECUTE IMMEDIATE
 
 ## 5. Proving It Works with Automated Tests
 
-Every Phase 3 control is backed by `pytest` unit tests (`tests/test_phase3_guardrails.py`), `ruff` linting, `sqlfluff` checks using Databricks dialect + `colon` placeholders, and `databricks bundle validate`. Rather than hoping governance holds in production, we test self-validation rejections, missing tokens, and tampered-argument blocks on every commit.
+Every Phase 3 control is backed by `pytest` unit tests (`tests/test_phase3_guardrails.py`), `ruff` linting, `sqlfluff` checks using ***Databricks dialect*** + `colon` placeholders, and `databricks bundle validate`. Rather than hoping governance holds in production, we test self-validation rejections, missing tokens, and tampered-argument blocks on every commit.
 
 ### What’s Next: Part 4
 
