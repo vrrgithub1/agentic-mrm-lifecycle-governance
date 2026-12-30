@@ -8,14 +8,23 @@ sync:
 
 variables:
   environment_tier:
-    description: Deployment environment tier (dev, staging, prod)
+    description: "Target environment tier (dev, stage, prod)"
     default: dev
   mrm_catalog:
-    description: Target Unity Catalog name for MRM inventory and audit tables
+    description: "Unity Catalog name for MRM lifecycle governance"
     default: workspace
   warehouse_id:
-    description: Serverless SQL Warehouse ID for executing governance DDL tasks
-
+    description: "SQL Warehouse ID"
+  audit_writer_principal:
+    description: "Service principal with append access to mrm_audit_dv2"
+    default: "35aa0138-af05-40ce-a71a-8e8db9700c74"
+  examiners_group:
+    description: "Group with read-only access to examiner PIT views"
+    default: "mrm_examiners"
+  runtime_agents_group:
+    description: "Group for runtime agents reading approved assets"
+    default: "mrm_runtime_agents"
+    
 resources:
   jobs:
     phase1_bootstrap_governance:
@@ -59,6 +68,12 @@ resources:
             - task_key: apply_phase3_uc_grants
               sql_task:
                 warehouse_id: ${var.warehouse_id}
+                parameters:
+                  catalog: ${var.mrm_catalog}
+                  env: ${var.environment_tier}                
+                  audit_writer_principal: ${var.audit_writer_principal}
+                  examiners_group: ${var.examiners_group}
+                  runtime_agents_group: ${var.runtime_agents_group}
                 file:
                   path: ./src/governance_policies/unity_catalog/phase3_abac_and_grants.sql
               
@@ -70,3 +85,4 @@ targets:
     variables:
       environment_tier: dev
       mrm_catalog: workspace
+      warehouse_id: ${var.warehouse_id}
